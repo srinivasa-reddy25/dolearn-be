@@ -2,8 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import { HttpResponse } from '../utils/http';
 import { FirebaseAuthUtil } from '../utils/firebase';
 import { User } from '../db/models/User';
-import { createLogger } from '../config/logger';
-import { env } from '../config/env';
+import { createLogger } from '../configs/logger';
+import { env } from '../configs/env';
 
 const logger = createLogger('auth-middleware');
 

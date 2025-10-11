@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { env } from '../config/env';
-import { createLogger } from '../config/logger';
+import { env } from '../configs/env';
+import { createLogger } from '../configs/logger';
 
 const logger = createLogger('database');
 

@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import { AnyZodObject, ZodError } from 'zod';
+import { ZodObject, ZodError } from 'zod';
 import { HttpResponse } from '../utils/http';
 
-export const validate = (schema: AnyZodObject) => {
+export const validate = (schema: ZodObject) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             await schema.parseAsync({
@@ -13,7 +13,7 @@ export const validate = (schema: AnyZodObject) => {
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                const errors = error.errors.map((err) => ({
+                const errors = error.issues.map((err) => ({
                     field: err.path.join('.'),
                     message: err.message,
                 }));

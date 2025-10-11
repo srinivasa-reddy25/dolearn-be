@@ -1,8 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes';
-import planRoutes from './plan.routes';
-import progressRoutes from './progress.routes';
-import assessmentRoutes from './assessment.routes';
+import learningPathRoutes from './learningPath.routes';
 import { HttpResponse } from '../utils/http';
 
 const router = Router();
@@ -18,9 +16,7 @@ router.get('/health', (_req, res) => {
 
 // API routes
 router.use('/auth', authRoutes);
-router.use('/plans', planRoutes);
-router.use('/progress', progressRoutes);
-router.use('/assessments', assessmentRoutes);
+router.use('/learning-paths', learningPathRoutes);
 
 export default router;
 

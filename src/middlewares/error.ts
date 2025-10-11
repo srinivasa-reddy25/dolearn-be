@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { Error as MongooseError } from 'mongoose';
-import { createLogger } from '../config/logger';
-import { env } from '../config/env';
+import { createLogger } from '../configs/logger';
+import { env } from '../configs/env';
 import { HttpResponse } from '../utils/http';
 
 const logger = createLogger('error-handler');

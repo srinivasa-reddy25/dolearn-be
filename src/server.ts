@@ -1,6 +1,6 @@
 import { createApp } from './app';
-import { env } from './config/env';
-import { logger } from './config/logger';
+import { env } from './configs/env';
+import { logger } from './configs/logger';
 import { connectDB } from './db/connect';
 import os from 'os';
 

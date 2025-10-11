@@ -8,5 +8,5 @@ export * from './plan';
 export * from './assessment';
 
 // Re-export validate middleware for convenience
-export { validate } from '../middleware/validate';
+export { validate } from '../middlewares/validate';
 

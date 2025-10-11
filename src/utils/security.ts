@@ -1,5 +1,5 @@
 import { ResourceItem } from '../types/learningPath';
-import { createLogger } from '../config/logger';
+import { createLogger } from '../configs/logger';
 
 const logger = createLogger('security-utils');
 

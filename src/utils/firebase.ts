@@ -1,5 +1,5 @@
-import { auth } from '../config/firebase';
-import { createLogger } from '../config/logger';
+import { auth } from '../configs/firebase';
+import { createLogger } from '../configs/logger';
 
 const logger = createLogger('firebase-utils');
 

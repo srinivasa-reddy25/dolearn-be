@@ -4,10 +4,10 @@ import helmet from 'helmet';
 import compression from 'compression';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
-import { env } from './config/env';
-import { logger } from './config/logger';
+import { env } from './configs/env';
+import { logger } from './configs/logger';
 import routes from './routes';
-import { errorHandler, notFoundHandler } from './middleware/error';
+import { errorHandler, notFoundHandler } from './middlewares/error';
 
 export const createApp = (): Application => {
     const app = express();

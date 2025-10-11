@@ -1,28 +1,150 @@
 import mongoose, { Document, Schema } from 'mongoose';
-import { LearningPathPlan, DayProgress, PlanStatus } from '../../types/learningPath';
+
+// Type definitions matching the exact schema
+type QuizOption = {
+    optionId: string;                 // e.g., "A", "B", "C", "D"
+    text: string;
+};
+
+type QuizQuestion = {
+    question: string;
+    options: QuizOption[];
+    correctOptionIds: string[]; // allow multiple correct, e.g., ["A", "B"]
+    explanationMarkdown?: string;
+    // Optional metadata
+    difficulty?: "beginner" | "intermediate" | "advanced";
+    skills?: string[];
+};
+
+type DayPlan = {
+    day: number;                // 1-based within the week
+    title: string;              // "Day 1: Python Basics"
+    status: "not-started" | "in-progress" | "completed";
+    description?: string;
+    mainContent: string;        // markdown
+    assessment?: string;        // markdown (project/brief/rubric)
+    quiz?: QuizQuestion[];      // optional
+    capacityMinutes?: number;   // = hoursPerDay*60 (snapshot for auditing)
+    dateISO?: string;           // if schedule.startDate is set
+};
+
+type Week = {
+    number: number;             // 1-based
+    title: string;
+    description?: string;
+    daysPlan: DayPlan[];        // note: camelCase "daysPlan"
+};
+
+type GenerationInput = {
+    prompt: string;                                 // What the user wants to learn
+    currentSkillLevel: "beginner" | "intermediate" | "advanced";
+    learningDepth: "surface" | "moderate" | "deep";
+    language: "en" | "es" | "fr";                   // Language preference
+    resourcePreferences: ("video" | "article" | "tutorial" | "documentation" | "course" | "book" | "podcast" | "interactive" | "other")[];
+    constraints?: string;                           // Optional constraints
+};
 
 export interface ILearningPath extends Document {
     _id: mongoose.Types.ObjectId;
     userId: mongoose.Types.ObjectId;
-    plan: LearningPathPlan;
-    status: PlanStatus;
-    progress: Map<string, DayProgress>;
+
+    title: string;
+    description: string;
+
+    plan: Week[];
+
+    schedule: {
+        totalWeeks: number;
+        daysPerWeek: number;      // 1..7
+        hoursPerDay: number;      // used to compute capacity
+        startDate?: string;       // ISO
+        timezone?: string;        // e.g., "Asia/Kolkata"
+    };
+
+    generationInput?: GenerationInput;  // Store user's original input parameters
+
+    goals: string[];
+    skills: string[];
+
+    progress?: {
+        completionPercent: number;
+        lastActivityId?: string;  // e.g., "W1.D3" or "W1.D3.Q1"
+    };
+
     createdAt: Date;
     updatedAt: Date;
+
+    version?: number;           // schema version, default 1
 }
 
-// Day Progress Schema
-const dayProgressSchema = new Schema<DayProgress>(
-    {
-        completed: { type: Boolean, default: false },
-        checklist: { type: [Boolean], default: [] },
-        sectionsDone: { type: [String], default: [] },
-        timeSpent: { type: Number, min: 0 },
-        notes: String,
-        completedAt: String,
+// Quiz Option Schema
+const quizOptionSchema = new Schema({
+    optionId: { type: String, required: true },
+    text: { type: String, required: true }
+}, { _id: false });
+
+// Quiz Question Schema
+const quizQuestionSchema = new Schema({
+    question: { type: String, required: true },
+    options: { type: [quizOptionSchema], required: true },
+    correctOptionIds: { type: [String], required: true },
+    explanationMarkdown: { type: String },
+    difficulty: {
+        type: String,
+        enum: ["beginner", "intermediate", "advanced"]
     },
-    { _id: false }
-);
+    skills: { type: [String] }
+}, { _id: false });
+
+// Day Plan Schema
+const dayPlanSchema = new Schema({
+    day: { type: Number, required: true },
+    title: { type: String, required: true },
+    description: { type: String },
+    status: { type: String, enum: ["not-started", "in-progress", "completed"], default: "not-started" },
+    mainContent: { type: String, required: true },
+    assessment: { type: String },
+    quiz: { type: [quizQuestionSchema] },
+    capacityMinutes: { type: Number },
+    dateISO: { type: String }
+}, { _id: false });
+
+// Week Schema
+const weekSchema = new Schema({
+    number: { type: Number, required: true },
+    title: { type: String, required: true },
+    description: { type: String },
+    daysPlan: { type: [dayPlanSchema], required: true }
+}, { _id: false });
+
+// Generation Input Schema - stores user's original input parameters
+const generationInputSchema = new Schema({
+    prompt: { type: String, required: true },
+    currentSkillLevel: {
+        type: String,
+        enum: ["beginner", "intermediate", "advanced"],
+        required: true
+    },
+    learningDepth: {
+        type: String,
+        enum: ["surface", "moderate", "deep"],
+        required: true
+    },
+    language: {
+        type: String,
+        required: true,
+        enum: ["en", "es", "fr"]
+    },
+    resourcePreferences: {
+        type: [String],
+        required: true,
+        enum: ["video", "article", "tutorial", "documentation", "course", "book", "podcast", "interactive", "other"]
+    },
+    constraints: {
+        type: String,
+        required: false
+    }
+}, { _id: false });
 
 // Learning Path Schema
 const learningPathSchema = new Schema<ILearningPath>(
@@ -33,20 +155,43 @@ const learningPathSchema = new Schema<ILearningPath>(
             required: true,
             index: true,
         },
-        plan: {
-            type: Schema.Types.Mixed,
+        title: {
+            type: String,
             required: true,
         },
-        status: {
+        description: {
             type: String,
-            enum: ['Active', 'Archived'],
-            default: 'Active',
-            index: true,
+            required: true,
+        },
+        plan: {
+            type: [weekSchema],
+            required: true,
+        },
+        schedule: {
+            totalWeeks: { type: Number, required: true },
+            daysPerWeek: { type: Number, required: true, min: 1, max: 7 },
+            hoursPerDay: { type: Number, required: true },
+            timezone: { type: String }
+        },
+        generationInput: {
+            type: generationInputSchema,
+            required: false,
+        },
+        goals: {
+            type: [String],
+            required: true,
+        },
+        skills: {
+            type: [String],
+            required: true,
         },
         progress: {
-            type: Map,
-            of: dayProgressSchema,
-            default: () => new Map(),
+            completionPercent: { type: Number, default: 0 },
+            lastActivityId: { type: String }
+        },
+        version: {
+            type: Number,
+            default: 1,
         },
     },
     {
@@ -54,10 +199,6 @@ const learningPathSchema = new Schema<ILearningPath>(
         toJSON: {
             virtuals: true,
             transform: (_doc, ret: any) => {
-                // Convert Map to Object for JSON serialization
-                if (ret.progress instanceof Map) {
-                    ret.progress = Object.fromEntries(ret.progress);
-                }
                 delete ret.__v;
                 return ret;
             },
@@ -65,10 +206,6 @@ const learningPathSchema = new Schema<ILearningPath>(
         toObject: {
             virtuals: true,
             transform: (_doc, ret: any) => {
-                // Convert Map to Object
-                if (ret.progress instanceof Map) {
-                    ret.progress = Object.fromEntries(ret.progress);
-                }
                 delete ret.__v;
                 return ret;
             },
@@ -76,148 +213,8 @@ const learningPathSchema = new Schema<ILearningPath>(
     }
 );
 
-// Virtual: Calculate overall progress percentage
-learningPathSchema.virtual('overallProgress').get(function () {
-    if (!this.plan || !this.progress) return 0;
-
-    let totalDays = 0;
-    let completedDays = 0;
-
-    // Count total days in the plan
-    if (this.plan.weeks) {
-        this.plan.weeks.forEach((week) => {
-            totalDays += week.days?.length || 0;
-        });
-    }
-
-    if (this.plan.months) {
-        this.plan.months.forEach((month) => {
-            month.weeks?.forEach((week) => {
-                totalDays += week.days?.length || 0;
-            });
-        });
-    }
-
-    if (totalDays === 0) return 0;
-
-    // Count completed days
-    this.progress.forEach((dayProgress) => {
-        if (dayProgress.completed) {
-            completedDays++;
-        }
-    });
-
-    return Math.round((completedDays / totalDays) * 100);
-});
-
-// Virtual: Get current day/week
-learningPathSchema.virtual('currentPosition').get(function () {
-    if (!this.plan || !this.progress) return null;
-
-    const completedDays = Array.from(this.progress.values()).filter((p) => p.completed).length;
-
-    let dayCount = 0;
-    let currentWeek = 1;
-    let currentDay = 1;
-
-    const weeks = this.plan.weeks || [];
-    if (this.plan.months) {
-        this.plan.months.forEach((month) => {
-            weeks.push(...(month.weeks || []));
-        });
-    }
-
-    for (let i = 0; i < weeks.length; i++) {
-        const week = weeks[i];
-        const daysInWeek = week.days?.length || 0;
-
-        if (dayCount + daysInWeek > completedDays) {
-            currentWeek = i + 1;
-            currentDay = completedDays - dayCount + 1;
-            break;
-        }
-
-        dayCount += daysInWeek;
-    }
-
-    return {
-        week: currentWeek,
-        day: currentDay,
-        completedDays,
-    };
-});
-
-// Virtual: Total study time
-learningPathSchema.virtual('totalStudyTime').get(function () {
-    if (!this.progress) return 0;
-
-    let totalMinutes = 0;
-    this.progress.forEach((dayProgress) => {
-        totalMinutes += dayProgress.timeSpent || 0;
-    });
-
-    return totalMinutes;
-});
-
-// Method: Mark day as complete
-learningPathSchema.methods.markDayComplete = function (dayKey: string, timeSpent?: number) {
-    const dayProgress = this.progress.get(dayKey) || {
-        completed: false,
-        checklist: [],
-        sectionsDone: [],
-    };
-
-    dayProgress.completed = true;
-    dayProgress.completedAt = new Date().toISOString();
-    if (timeSpent !== undefined) {
-        dayProgress.timeSpent = (dayProgress.timeSpent || 0) + timeSpent;
-    }
-
-    this.progress.set(dayKey, dayProgress);
-};
-
-// Method: Update checklist item
-learningPathSchema.methods.updateChecklist = function (
-    dayKey: string,
-    checklistIndex: number,
-    completed: boolean
-) {
-    const dayProgress = this.progress.get(dayKey) || {
-        completed: false,
-        checklist: [],
-        sectionsDone: [],
-    };
-
-    // Ensure checklist array is large enough
-    while (dayProgress.checklist.length <= checklistIndex) {
-        dayProgress.checklist.push(false);
-    }
-
-    dayProgress.checklist[checklistIndex] = completed;
-    this.progress.set(dayKey, dayProgress);
-};
-
-// Method: Mark section as done
-learningPathSchema.methods.markSectionDone = function (dayKey: string, sectionTitle: string) {
-    const dayProgress = this.progress.get(dayKey) || {
-        completed: false,
-        checklist: [],
-        sectionsDone: [],
-    };
-
-    if (!dayProgress.sectionsDone.includes(sectionTitle)) {
-        dayProgress.sectionsDone.push(sectionTitle);
-    }
-
-    this.progress.set(dayKey, dayProgress);
-};
-
 // Indexes
-learningPathSchema.index({ userId: 1, status: 1 });
 learningPathSchema.index({ userId: 1, createdAt: -1 });
-learningPathSchema.index({ status: 1, createdAt: -1 });
-learningPathSchema.index({ 'plan.topic': 1 });
-learningPathSchema.index({ 'plan.difficulty': 1 });
-learningPathSchema.index({ 'plan.tags': 1 });
+learningPathSchema.index({ userId: 1, 'progress.completionPercent': 1 });
 
 export const LearningPath = mongoose.model<ILearningPath>('LearningPath', learningPathSchema);

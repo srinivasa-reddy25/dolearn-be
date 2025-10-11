@@ -1,4 +1,4 @@
-import { createLogger } from '../../config/logger';
+import { createLogger } from '../../configs/logger';
 
 const logger = createLogger('feedback-generator');
 

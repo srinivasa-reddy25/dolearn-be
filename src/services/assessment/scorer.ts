@@ -1,6 +1,6 @@
 import vm from 'vm';
 import { validateCodeSubmission as validateCode, isBinaryContent } from '../../utils/security';
-import { env } from '../../config/env';
+import { env } from '../../configs/env';
 
 export interface TestCase {
     input: any[];
