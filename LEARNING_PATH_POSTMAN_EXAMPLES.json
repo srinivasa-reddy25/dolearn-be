@@ -1,0 +1,130 @@
+{
+    "info": {
+        "name": "Learning Path API",
+        "description": "Collection for testing Learning Path endpoints",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Get All Learning Paths",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/learning-paths",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "learning-paths"
+                    ]
+                },
+                "description": "Returns all learning paths created by the user with essential information"
+            }
+        },
+        {
+            "name": "2. Get All Days",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/learning-paths/{{pathId}}/days",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "learning-paths",
+                        "{{pathId}}",
+                        "days"
+                    ]
+                },
+                "description": "Returns all days in serial order with title, description, and status"
+            }
+        },
+        {
+            "name": "3. Get Detailed Day",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/learning-paths/{{pathId}}/days/1/2",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "learning-paths",
+                        "{{pathId}}",
+                        "days",
+                        "1",
+                        "2"
+                    ]
+                },
+                "description": "Returns complete day object for Week 1, Day 2"
+            }
+        },
+        {
+            "name": "4. Get Overview",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/learning-paths/{{pathId}}/overview",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "learning-paths",
+                        "{{pathId}}",
+                        "overview"
+                    ]
+                },
+                "description": "Returns learning path overview with all weeks"
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "YOUR_JWT_TOKEN_HERE",
+            "type": "string"
+        },
+        {
+            "key": "pathId",
+            "value": "507f1f77bcf86cd799439011",
+            "type": "string"
+        }
+    ]
+}
