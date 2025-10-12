@@ -20,10 +20,7 @@
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "allowSyntheticDefaultImports": true,
-    "types": [
-      "node"
-    ]
+    "allowSyntheticDefaultImports": true
   },
   "include": [
     "src/**/*"
