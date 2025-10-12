@@ -170,7 +170,7 @@ export const buildLearningPathTool = {
 
     tags: z.array(z.string()).optional().describe('Tags for categorization'),
 
-    metadata: z.record(z.any()).optional().describe('Additional metadata'),
+    metadata: z.record(z.string(), z.any()).optional().describe('Additional metadata'),
   }),
 };
 

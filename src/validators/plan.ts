@@ -153,7 +153,7 @@ export const createPlanInputSchema = z.object({
             outcomes: z.array(z.string()).min(1, 'At least one outcome required'),
             weeks: z.array(z.any()).min(1, 'At least one week required'), // Detailed validation would be complex
             tags: z.array(z.string()).max(20).optional(),
-            metadata: z.record(z.any()).optional(),
+            metadata: z.record(z.string(), z.any()).optional(),
         }),
         status: planStatusSchema.optional(),
     }),
