@@ -80,7 +80,7 @@ Generate a complete learning path with **${totalWeeks} weeks** of structured con
   "title": "string - A compelling title for the learning path (e.g., 'Complete Python Programming Mastery')",
   "description": "string - A comprehensive overview (2-3 paragraphs) of what the learner will achieve, the journey they'll take, and the skills they'll gain",
   "goals": ["array of 4-6 specific learning goals/outcomes the user will achieve"],
-  "skills": ["array of 8-12 specific technical skills they will master"],
+  "skills": ["array of 8-12 concise skills (2-3 words each) they will master, e.g., 'Binary Search', 'Hash Tables', 'Recursion Patterns'"],
   "plan": [
     {
       "number": 1,
@@ -130,7 +130,7 @@ Generate a complete learning path with **${totalWeeks} weeks** of structured con
               "correctOptionIds": ["A"],
               "explanationMarkdown": "string (optional) - Detailed explanation of why the answer is correct",
               "difficulty": "beginner | intermediate | advanced",
-              "skills": ["array of skills this question tests"]
+              "skills": ["array of concise skills (2-3 words) this question tests"]
             }
           ]
         }
@@ -182,7 +182,7 @@ Generate a complete learning path with **${totalWeeks} weeks** of structured con
 
 7. **Skills and Goals:**
    - Goals should be SMART (Specific, Measurable, Achievable, Relevant, Time-bound)
-   - Skills should be concrete technical abilities
+   - Skills should be concise (2-3 words) concrete technical abilities (e.g., 'Hash Maps', 'Binary Search', 'Recursion')
    - Both should align with the learning path content
 
 ${constraints ? `\n8. **Special Requirements:**\n   ${constraints.split('\n').map(line => `- ${line}`).join('\n   ')}` : ''}
@@ -257,7 +257,7 @@ Please generate a complete learning path that includes:
    - An engaging title that captures the learning journey
    - A comprehensive description (2-3 paragraphs)
    - 4-6 clear, measurable learning goals
-   - 8-12 specific technical skills to be mastered
+   - 8-12 concise technical skills (2-3 words each) to be mastered
 
 2. **Weekly Structure** 
    - Exactly ${totalWeeks} weeks of content

@@ -64,6 +64,11 @@ export const getDetailedDay = async (req: Request, res: Response) => {
             return HttpResponse.notFound(res, `Day ${day} not found in week ${week}`);
         }
 
+        // Check if the day is locked
+        if (targetDay.isLocked) {
+            return HttpResponse.forbidden(res, 'This day is locked. Complete previous days to unlock it.');
+        }
+
         // Calculate serial day number
         let serialDayNumber = 0;
         for (const w of learningPath.plan) {
@@ -91,6 +96,7 @@ export const getDetailedDay = async (req: Request, res: Response) => {
                 title: targetDay.title,
                 description: targetDay.description,
                 status: targetDay.status,
+                isLocked: targetDay.isLocked,
                 mainContent: targetDay.mainContent,
                 assessment: targetDay.assessment,
                 quiz: targetDay.quiz,

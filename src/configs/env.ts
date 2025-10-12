@@ -35,6 +35,10 @@ const envSchema = z.object({
     OPENAI_API_KEY: z.string().optional(),
     AI_MODEL: z.string().default('gpt-4'),
 
+    // Google Custom Search API (Optional)
+    GOOGLE_SEARCH_API_KEY: z.string().optional(),
+    GOOGLE_SEARCH_ENGINE_ID: z.string().optional(),
+
     // Cookie & JWT (optional - not used currently)
     COOKIE_SECRET: z.string().optional(),
     COOKIE_SECURE: z.string().default('false'),

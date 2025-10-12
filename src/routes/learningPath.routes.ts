@@ -21,6 +21,31 @@ router.get(
 );
 
 /**
+ * Route 1.1: Get Featured Learning Paths
+ * GET /api/learning-paths/featured
+ * 
+ * Returns all featured learning paths available to all users
+ * Includes status of whether the user has already added each path
+ */
+router.get(
+    '/featured',
+    authenticate,
+    learningPathController.getFeaturedPaths
+);
+
+/**
+ * Route 1.2: Add Featured Path to User's Paths
+ * POST /api/learning-paths/featured/:pathId/add
+ * 
+ * Creates a copy of a featured learning path for the authenticated user
+ */
+router.post(
+    '/featured/:pathId/add',
+    authenticate,
+    learningPathController.addFeaturedPathToUser
+);
+
+/**
  * Route 2: Generate Roadmap
  * POST /api/learning-paths/generate
  * 
@@ -62,7 +87,20 @@ router.get(
 );
 
 /**
- * Route 5: Get Learning Path Overview
+ * Route 5: Update Day Status
+ * PATCH /api/learning-paths/:pathId/days/:weekNumber/:dayNumber/status
+ * 
+ * Updates the status of a specific day and unlocks the next day when completed
+ * Body: { status: "not-started" | "in-progress" | "completed" }
+ */
+router.patch(
+    '/:pathId/days/:weekNumber/:dayNumber/status',
+    authenticate,
+    learningPathController.updateDayStatus
+);
+
+/**
+ * Route 6: Get Learning Path Overview
  * GET /api/learning-paths/:pathId/overview
  * 
  * Returns overview with all weeks (title, description) without day details

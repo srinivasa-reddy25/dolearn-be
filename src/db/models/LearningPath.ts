@@ -20,6 +20,7 @@ type DayPlan = {
     day: number;                // 1-based within the week
     title: string;              // "Day 1: Python Basics"
     status: "not-started" | "in-progress" | "completed";
+    isLocked: boolean;          // whether the day is locked (default: true)
     description?: string;
     mainContent: string;        // markdown
     assessment?: string;        // markdown (project/brief/rubric)
@@ -71,6 +72,9 @@ export interface ILearningPath extends Document {
         lastActivityId?: string;  // e.g., "W1.D3" or "W1.D3.Q1"
     };
 
+    isFeatured?: boolean;       // If true, visible to all users on dashboard
+    originalPathId?: mongoose.Types.ObjectId;  // Reference to original if this is a copy
+
     createdAt: Date;
     updatedAt: Date;
 
@@ -102,6 +106,7 @@ const dayPlanSchema = new Schema({
     title: { type: String, required: true },
     description: { type: String },
     status: { type: String, enum: ["not-started", "in-progress", "completed"], default: "not-started" },
+    isLocked: { type: Boolean, default: true },
     mainContent: { type: String, required: true },
     assessment: { type: String },
     quiz: { type: [quizQuestionSchema] },
@@ -189,6 +194,16 @@ const learningPathSchema = new Schema<ILearningPath>(
             completionPercent: { type: Number, default: 0 },
             lastActivityId: { type: String }
         },
+        isFeatured: {
+            type: Boolean,
+            default: false,
+            index: true,
+        },
+        originalPathId: {
+            type: Schema.Types.ObjectId,
+            ref: 'LearningPath',
+            required: false,
+        },
         version: {
             type: Number,
             default: 1,
@@ -216,5 +231,19 @@ const learningPathSchema = new Schema<ILearningPath>(
 // Indexes
 learningPathSchema.index({ userId: 1, createdAt: -1 });
 learningPathSchema.index({ userId: 1, 'progress.completionPercent': 1 });
+
+// Middleware to unlock Day 1 of Week 1 on document creation
+learningPathSchema.pre('save', function (next) {
+    // Only run on new documents
+    if (this.isNew && this.plan && this.plan.length > 0) {
+        const firstWeek = this.plan[0];
+        if (firstWeek.daysPlan && firstWeek.daysPlan.length > 0) {
+            // Unlock the first day
+            firstWeek.daysPlan[0].isLocked = false;
+            firstWeek.daysPlan[0].status = 'in-progress';
+        }
+    }
+    next();
+});
 
 export const LearningPath = mongoose.model<ILearningPath>('LearningPath', learningPathSchema);

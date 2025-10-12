@@ -13,7 +13,10 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:resource-gatherer": "ts-node src/services/ai/resourceGatherer.test.ts",
+    "test:tools": "ts-node src/services/ai/tools/testTools.ts",
+    "migrate:isLocked": "ts-node src/scripts/migrate-add-isLocked.ts"
   },
   "keywords": [
     "learning",

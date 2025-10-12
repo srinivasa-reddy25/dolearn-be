@@ -47,6 +47,7 @@ export const getAllDays = async (req: Request, res: Response) => {
                     title: day.title,
                     description: day.description || '',
                     status: day.status,
+                    isLocked: day.isLocked,
                     dateISO: day.dateISO
                 };
             });

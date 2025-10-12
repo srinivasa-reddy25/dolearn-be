@@ -9,6 +9,7 @@ import { generateSystemPrompt, buildUserPrompt } from '../../lib/generate-system
 import { generateObject, CoreMessage } from 'ai';
 import { openaiModel } from '../../services/ai/models';
 import { LearningPath } from '../../db/models/LearningPath';
+import { gatherResources, formatResourcesForSystemPrompt } from '../../services/ai/resourceGatherer';
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -79,8 +80,20 @@ export const generateRoadmap = async (req: Request, res: Response) => {
         } = req.body;
 
 
-        // Generate the system prompt for AI
-        const systemPrompt = generateSystemPrompt({
+        // Step 1: Gather resources using the resource gatherer agent
+        console.log('Step 1: Gathering learning resources...');
+        const gatheredResources = await gatherResources({
+            topic: prompt,
+            skillLevel: currentSkillLevel,
+            learningDepth,
+            resourcePreferences,
+            focusAreas: constraints?.focusAreas,
+            avoidTopics: constraints?.avoidTopics,
+        });
+        console.log('Resources gathered successfully');
+
+        // Step 2: Generate the system prompt for the main AI agent
+        const baseSystemPrompt = generateSystemPrompt({
             prompt,
             currentSkillLevel,
             learningDepth,
@@ -91,6 +104,9 @@ export const generateRoadmap = async (req: Request, res: Response) => {
             resourcePreferences,
             constraints
         });
+
+        // Step 3: Enhance system prompt with gathered resources
+        const systemPrompt = baseSystemPrompt + formatResourcesForSystemPrompt(gatheredResources);
 
         // Generate the user prompt with all requirements
         const userPrompt = buildUserPrompt({
